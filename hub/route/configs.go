@@ -100,6 +100,7 @@ type tunSchema struct {
 	EndpointIndependentNat                *bool           `yaml:"endpoint-independent-nat" json:"endpoint-independent-nat,omitempty"`
 	UDPTimeout                            *int64          `yaml:"udp-timeout" json:"udp-timeout,omitempty"`
 	ICMPTimeout                           *int64          `yaml:"icmp-timeout" json:"icmp-timeout,omitempty"`
+	ForwardMulticast                      *bool           `yaml:"forward-multicast" json:"forward-multicast,omitempty"`
 	CongestionController                  *string         `yaml:"congestion-controller" json:"congestion-controller,omitempty"`
 	FileDescriptor                        *int            `yaml:"file-descriptor" json:"file-descriptor"`
 
@@ -272,6 +273,9 @@ func pointerOrDefaultTun(p *tunSchema, def LC.Tun) LC.Tun {
 		}
 		if p.ICMPTimeout != nil {
 			def.ICMPTimeout = *p.ICMPTimeout
+		}
+		if p.ForwardMulticast != nil {
+			def.ForwardMulticast = *p.ForwardMulticast
 		}
 		if p.CongestionController != nil {
 			def.CongestionController = *p.CongestionController

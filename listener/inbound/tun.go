@@ -56,6 +56,7 @@ type TunOption struct {
 	UDPTimeout                            int64          `inbound:"udp-timeout,omitempty"`
 	ICMPTimeout                           int64          `inbound:"icmp-timeout,omitempty"`
 	DisableICMPForwarding                 bool           `inbound:"disable-icmp-forwarding,omitempty"`
+	ForwardMulticast                      bool           `inbound:"forward-multicast,omitempty"`
 	CongestionController                  string         `inbound:"congestion-controller,omitempty"`
 	FileDescriptor                        int            `inbound:"file-descriptor,omitempty"`
 
@@ -140,6 +141,7 @@ func NewTun(options *TunOption) (*Tun, error) {
 			UDPTimeout:                            options.UDPTimeout,
 			ICMPTimeout:                           options.ICMPTimeout,
 			DisableICMPForwarding:                 options.DisableICMPForwarding,
+			ForwardMulticast:                      options.ForwardMulticast,
 			CongestionController:                  options.CongestionController,
 			FileDescriptor:                        options.FileDescriptor,
 
