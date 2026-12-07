@@ -55,6 +55,7 @@ type Tun struct {
 	UDPTimeout                            int64          `yaml:"udp-timeout" json:"udp-timeout,omitempty"`
 	ICMPTimeout                           int64          `yaml:"icmp-timeout" json:"icmp-timeout,omitempty"`
 	DisableICMPForwarding                 bool           `yaml:"disable-icmp-forwarding" json:"disable-icmp-forwarding,omitempty"`
+	ForwardMulticast                      bool           `yaml:"forward-multicast" json:"forward-multicast,omitempty"`
 	CongestionController                  string         `yaml:"congestion-controller" json:"congestion-controller,omitempty"`
 	FileDescriptor                        int            `yaml:"file-descriptor" json:"file-descriptor"`
 
@@ -218,6 +219,9 @@ func (t *Tun) Equal(other Tun) bool {
 		return false
 	}
 	if t.DisableICMPForwarding != other.DisableICMPForwarding {
+		return false
+	}
+	if t.ForwardMulticast != other.ForwardMulticast {
 		return false
 	}
 	if t.CongestionController != other.CongestionController {
