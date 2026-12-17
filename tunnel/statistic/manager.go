@@ -20,6 +20,7 @@ func init() {
 		uploadTotal:   atomic.NewInt64(0),
 		downloadTotal: atomic.NewInt64(0),
 		pid:           int32(os.Getpid()),
+		notify:        make(chan struct{}, 1),
 	}
 
 	go DefaultManager.handle()
@@ -41,6 +42,7 @@ type Manager struct {
 	proxyDownloadTotal atomic.Int64
 	pid                int32
 	memory             uint64
+	notify             chan struct{}
 }
 
 func (m *Manager) Join(c Tracker) {
@@ -74,6 +76,9 @@ func (m *Manager) PushUploaded(lastChain string, size int64) {
 	}
 	m.uploadTemp.Add(size)
 	m.uploadTotal.Add(size)
+	if size > 0 {
+		m.wake()
+	}
 }
 
 func (m *Manager) PushDownloaded(lastChain string, size int64) {
@@ -83,6 +88,9 @@ func (m *Manager) PushDownloaded(lastChain string, size int64) {
 	}
 	m.downloadTemp.Add(size)
 	m.downloadTotal.Add(size)
+	if size > 0 {
+		m.wake()
+	}
 }
 
 func (m *Manager) Now() (up int64, down int64) {
@@ -137,14 +145,41 @@ func (m *Manager) ResetStatistic() {
 
 }
 
-func (m *Manager) handle() {
-	ticker := time.NewTicker(time.Second)
+func (m *Manager) wake() {
+	select {
+	case m.notify <- struct{}{}:
+	default:
+	}
+}
 
-	for range ticker.C {
-		m.uploadBlip.Store(m.uploadTemp.Swap(0))
-		m.downloadBlip.Store(m.downloadTemp.Swap(0))
-		m.proxyUploadBlip.Store(m.proxyUploadTemp.Swap(0))
-		m.proxyDownloadBlip.Store(m.proxyDownloadTemp.Swap(0))
+func (m *Manager) handle() {
+	m.run(time.Second)
+}
+
+func (m *Manager) run(interval time.Duration) {
+	for range m.notify {
+		ticker := time.NewTicker(interval)
+		for range ticker.C {
+			up := m.uploadTemp.Swap(0)
+			down := m.downloadTemp.Swap(0)
+			proxyUp := m.proxyUploadTemp.Swap(0)
+			proxyDown := m.proxyDownloadTemp.Swap(0)
+			m.uploadBlip.Store(up)
+			m.downloadBlip.Store(down)
+			m.proxyUploadBlip.Store(proxyUp)
+			m.proxyDownloadBlip.Store(proxyDown)
+			if up == 0 && down == 0 && proxyUp == 0 && proxyDown == 0 {
+				select {
+				case <-m.notify:
+				default:
+				}
+				if m.uploadTemp.Load() == 0 && m.downloadTemp.Load() == 0 &&
+					m.proxyUploadTemp.Load() == 0 && m.proxyDownloadTemp.Load() == 0 {
+					break
+				}
+			}
+		}
+		ticker.Stop()
 	}
 }
 
