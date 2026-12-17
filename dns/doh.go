@@ -29,10 +29,6 @@ import (
 
 // Values to configure HTTP and HTTP/2 transport.
 const (
-	// transportDefaultSendPingTimeout is the default timeout for pinging
-	// idle connections in HTTP/2 transport.
-	transportDefaultSendPingTimeout = 30 * time.Second
-
 	// transportDefaultIdleConnTimeout is the default timeout for idle
 	// connections in HTTP transport.
 	transportDefaultIdleConnTimeout = 5 * time.Minute
@@ -431,11 +427,6 @@ func (doh *dnsOverHTTPS) createTransport(ctx context.Context) (t http.RoundTripp
 	// make golang http.Client attempt to use HTTP/2. Otherwise, it would
 	// only be used when negotiated on the TLS level.
 	transport.ForceAttemptHTTP2 = true
-
-	// Enable HTTP/2 pings on idle connections.
-	transport.HTTP2 = &http.HTTP2Config{
-		SendPingTimeout: transportDefaultSendPingTimeout,
-	}
 
 	return transport, nil
 }

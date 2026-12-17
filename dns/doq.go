@@ -33,14 +33,7 @@ const (
 	// an internal error and is incapable of pursuing the transaction or the
 	// connection.
 	QUICCodeInternalError = quic.ApplicationErrorCode(1)
-	// QUICKeepAlivePeriod is the value that we pass to *quic.Config and that
-	// controls the period with with keep-alive frames are being sent to the
-	// connection. We set it to 20s as it would be in the quic-go@v0.27.1 with
-	// KeepAlive field set to true This value is specified in
-	// https://pkg.go.dev/github.com/metacubex/quic-go/internal/protocol#MaxKeepAliveInterval.
-	//
-	// TODO(ameshkov):  Consider making it configurable.
-	QUICKeepAlivePeriod = time.Second * 20
+	QUICKeepAlivePeriod = time.Duration(0)
 	DefaultTimeout      = time.Second * 5
 )
 
